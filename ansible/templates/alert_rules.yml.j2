@@ -1,0 +1,20 @@
+groups:
+  - name: shopcalc-197
+    rules:
+      - alert: AppDown
+        expr: up{job="shopcalc"} == 0
+        for: 1m
+        labels:
+          severity: critical
+        annotations:
+          summary: "ShopCalc (port {{ app_port }}) is down"
+          description: "{% raw %}{{ $labels.instance }}{% endraw %} has been unreachable for more than 1 minute."
+
+      - alert: HighCPU
+        expr: 100 - (avg by (instance) (rate(node_cpu_seconds_total{mode="idle"}[1m])) * 100) > {{ cpu_threshold }}
+        for: 1m
+        labels:
+          severity: warning
+        annotations:
+          summary: "CPU above {{ cpu_threshold }}%"
+          description: "{% raw %}{{ $labels.instance }} CPU is {{ $value | printf \"%.1f\" }}%{% endraw %}"
