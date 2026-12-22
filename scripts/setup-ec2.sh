@@ -30,10 +30,13 @@ dnf install -y jenkins
 usermod -aG docker jenkins
 J21=$(ls -d /usr/lib/jvm/java-21-amazon-corretto*/bin/java | head -1)
 mkdir -p /etc/systemd/system/jenkins.service.d
+# /tmp on AL2023 is a ~950 MiB tmpfs; Jenkins takes the node offline below 1 GiB,
+# so give Jenkins its own temp dir on the EBS disk.
+mkdir -p /var/lib/jenkins/tmp && chown jenkins:jenkins /var/lib/jenkins/tmp
 cat > /etc/systemd/system/jenkins.service.d/override.conf <<CONF
 [Service]
 Environment="JENKINS_JAVA_CMD=$J21"
-Environment="JAVA_OPTS=-Djava.awt.headless=true -Xmx512m"
+Environment="JAVA_OPTS=-Djava.awt.headless=true -Xmx512m -Djava.io.tmpdir=/var/lib/jenkins/tmp"
 CONF
 systemctl daemon-reload
 systemctl enable --now jenkins
