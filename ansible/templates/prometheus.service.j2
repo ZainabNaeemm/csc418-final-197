@@ -1,0 +1,16 @@
+[Unit]
+Description=Prometheus
+After=network-online.target
+
+[Service]
+User=prometheus
+Group=prometheus
+ExecStart=/usr/local/bin/prometheus \
+  --config.file={{ prom_dir }}/prometheus.yml \
+  --storage.tsdb.path={{ prom_data }} \
+  --storage.tsdb.retention.time=2d \
+  --web.listen-address=:9090
+Restart=on-failure
+
+[Install]
+WantedBy=multi-user.target
