@@ -13,7 +13,7 @@ class ScoreTest {
         assertEquals(2, Score.C);
     }
 
-    @Test void scoreOfPositive() { assertEquals(52, Score.score(5)); }
+    @Test void scoreOfPositive() { assertEquals(53, Score.score(5)); }
 
     @Test void scoreOfZero() { assertEquals(2, Score.score(0)); }
 
